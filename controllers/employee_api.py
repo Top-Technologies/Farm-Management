@@ -332,9 +332,16 @@ class EmployeeAPI(http.Controller):
             employee_type = kwargs.get('type') or kwargs.get('classification') or kwargs.get('employee_type')
             exclude_type = kwargs.get('exclude') or kwargs.get('exclude_classification') or kwargs.get('exclude_type')
             sub_function = kwargs.get('sub_function') or kwargs.get('is_sub_function')
+            zemach_or_sub_function = kwargs.get('zemach_or_sub_function')
 
             domain = [('active', '=', True)]
-            if sub_function is not None:
+            if zemach_or_sub_function is not None and str(zemach_or_sub_function).strip().lower() in ('1', 'true', 'yes', 't'):
+                domain.extend([
+                    '|',
+                    ('farm_employee_type', '=', 'zemach'),
+                    ('is_sub_function', '=', True),
+                ])
+            elif sub_function is not None:
                 sub_func_str = str(sub_function).strip().lower()
                 if sub_func_str in ('1', 'true', 'yes', 't'):
                     domain.append(('is_sub_function', '=', True))
