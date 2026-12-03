@@ -832,8 +832,7 @@ class HrContract(models.Model):
 
     @api.onchange('allowance_transport')
     def _onchange_allowance_transport(self):
-        if not self.taxable_transport_allowance or (hasattr(self, '_origin') and self._origin.allowance_transport == self.taxable_transport_allowance):
-            self.taxable_transport_allowance = self.allowance_transport or 0.0
+        self._compute_all_allowances()
 
     @api.onchange('taxable_transport_allowance')
     def _onchange_taxable_transport_allowance(self):
@@ -1347,18 +1346,9 @@ class HrContract(models.Model):
             if not vals.get('date_start'):
                 vals['date_start'] = fields.Date.today()
 
-            # 6. Default taxable_transport_allowance from allowance_transport if not provided
-            if vals.get('allowance_transport') and not vals.get('taxable_transport_allowance'):
-                vals['taxable_transport_allowance'] = vals['allowance_transport']
-
         return super().create(vals_list)
 
     def write(self, vals):
-        if 'allowance_transport' in vals and 'taxable_transport_allowance' not in vals:
-            for contract in self:
-                if not contract.taxable_transport_allowance or (contract.allowance_transport and contract.taxable_transport_allowance == contract.allowance_transport):
-                    vals['taxable_transport_allowance'] = vals['allowance_transport']
-                    break
         return super().write(vals)
 
     def init(self):
