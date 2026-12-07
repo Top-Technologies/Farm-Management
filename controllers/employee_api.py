@@ -2169,6 +2169,14 @@ class EmployeeAPI(http.Controller):
                 domain.append(('date', '>=', str(kwargs.get('date_from')).strip()))
             if kwargs.get('date_to'):
                 domain.append(('date', '<=', str(kwargs.get('date_to')).strip()))
+            if kwargs.get('time_from'):
+                domain.append(('create_date', '>=', str(kwargs.get('time_from')).strip()))
+            if kwargs.get('time_to'):
+                domain.append(('create_date', '<=', str(kwargs.get('time_to')).strip()))
+            if kwargs.get('id_from') and str(kwargs.get('id_from')).strip().isdigit():
+                domain.append(('id', '>=', int(str(kwargs.get('id_from')).strip())))
+            if kwargs.get('id_to') and str(kwargs.get('id_to')).strip().isdigit():
+                domain.append(('id', '<=', int(str(kwargs.get('id_to')).strip())))
             if kwargs.get('status'):
                 domain.append(('state', '=', str(kwargs.get('status')).strip().lower()))
             if kwargs.get('payment_status'):
