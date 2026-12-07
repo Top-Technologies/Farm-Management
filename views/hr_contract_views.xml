@@ -68,6 +68,11 @@
                                         <field name="wage" class="oe_inline o_hr_narrow_field fw-bold"/>
                                         <span class="text-muted ms-1">/ month</span>
                                     </div>
+                                    <label for="daily_rate" string="Daily Rate"/>
+                                    <div class="o_row">
+                                        <field name="daily_rate" widget="monetary" readonly="1" class="oe_inline o_hr_narrow_field fw-bold text-primary"/>
+                                        <span class="text-muted ms-1">/ day</span>
+                                    </div>
 
                                     <separator string="Transport &amp; Fuel Policy"/>
                                     <field name="transport_allowance_rule" widget="selection"/>

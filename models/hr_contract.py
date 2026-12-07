@@ -49,6 +49,19 @@ class HrContract(models.Model):
     )
 
     # Salary Matrix Placement (Grade & Level Scale)
+    daily_rate = fields.Monetary(
+        string='Daily Rate',
+        compute='_compute_daily_rate',
+        store=True,
+        currency_field='currency_id',
+        help='Basic Monthly Wage divided by 30.',
+    )
+
+    @api.depends('wage')
+    def _compute_daily_rate(self):
+        for contract in self:
+            contract.daily_rate = round((contract.wage or 0.0) / 30.0, 2)
+
     salary_matrix_type = fields.Selection([
         ('head_office', 'Head Office (ዋና መ/ቤት)'),
         ('cpw', 'CPW'),
