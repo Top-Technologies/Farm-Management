@@ -2059,4 +2059,153 @@ class EmployeeAPI(http.Controller):
             if cr:
                 cr.close()
 
+    # -------------------------------------------------------------------------
+    # GET /api/work_entries & /api/work_entries/<entry_identifier>
+    # -------------------------------------------------------------------------
+    @http.route([
+        '/api/work_entries/<path:entry_identifier>',
+        '/odoo/api/work_entries/<path:entry_identifier>',
+        '/api/fms/work_entries/<path:entry_identifier>',
+        '/odoo/api/fms/work_entries/<path:entry_identifier>',
+        '/api/work_entries',
+        '/odoo/api/work_entries',
+        '/api/fms/work_entries',
+        '/odoo/api/fms/work_entries'
+    ], type='http', auth='none', methods=['GET', 'OPTIONS'], csrf=False, cors='*')
+    def get_work_entries(self, entry_identifier=None, **kwargs):
+        if request.httprequest.method == 'OPTIONS':
+            return self._json_response({}, status=200)
+
+        env, cr, db_name = self._get_env_and_user()
+        if not env:
+            return self._json_response({
+                "status": "error",
+                "message": "Database not found or could not connect."
+            }, status=500)
+
+        try:
+            def _format_entry(entry):
+                emp = entry.employee_id
+                farm = entry.farm_id
+                sub_unit = entry.sub_unit_id
+                act = entry.activity_id
+                payslip = entry.payslip_id
+                entry_type_labels = dict(entry._fields['entry_type'].selection) if 'entry_type' in entry._fields else {}
+                state_labels = dict(entry._fields['state'].selection) if 'state' in entry._fields else {}
+                pay_labels = dict(entry._fields['payment_status'].selection) if 'payment_status' in entry._fields else {}
+                return {
+                    "id": entry.id,
+                    "reference": entry.name,
+                    "work_date": entry.date.isoformat() if entry.date else None,
+                    "employee": {
+                        "id": emp.id if emp else None,
+                        "employee_id": (emp.fms_employee_id or emp.employee_code or "") if emp else "",
+                        "name": emp.name if emp else "",
+                    } if emp else None,
+                    "payment_type": entry_type_labels.get(entry.entry_type, entry.entry_type or ""),
+                    "payment_type_code": entry.entry_type or "",
+                    "farm": {
+                        "id": farm.id if farm else None,
+                        "code": farm.code if farm else "",
+                        "name": farm.name if farm else "",
+                    } if farm else None,
+                    "sub_unit": {
+                        "id": sub_unit.id if sub_unit else None,
+                        "code": sub_unit.code if sub_unit else "",
+                        "name": sub_unit.name if sub_unit else "",
+                    } if sub_unit else None,
+                    "activity": {
+                        "id": act.id if act else None,
+                        "code": act.code if act else "",
+                        "name": act.name if act else "",
+                    } if act else None,
+                    "score_days": round(float(entry.score_value or 0.0), 2),
+                    "applied_rate": round(float(entry.norm_rate or 0.0), 2),
+                    "unit": entry.uom_name or "",
+                    "total_payment": round(float(entry.total_amount or 0.0), 2),
+                    "status": state_labels.get(entry.state, entry.state or ""),
+                    "status_code": entry.state or "",
+                    "payment_status": pay_labels.get(entry.payment_status, entry.payment_status or ""),
+                    "payment_status_code": entry.payment_status or "",
+                    "payslip": {
+                        "id": payslip.id,
+                        "name": payslip.name,
+                    } if payslip else None,
+                }
+
+            if entry_identifier:
+                target = str(entry_identifier).strip()
+                domain = [('id', '=', int(target))] if target.isdigit() else [('name', '=ilike', target)]
+                entry = env['farm.work.entry'].search(domain, limit=1)
+                if not entry:
+                    return self._json_response({
+                        "status": "error",
+                        "message": f"Work entry '{target}' not found in database '{db_name}'."
+                    }, status=404)
+                return self._json_response({
+                    "status": "success",
+                    "database": db_name,
+                    "data": _format_entry(entry)
+                }, status=200)
+
+            domain = []
+            farm_param = kwargs.get('farm') or kwargs.get('farm_code') or kwargs.get('farms')
+            if farm_param:
+                farm_codes = [f.strip().lower() for f in str(farm_param).split(',') if f.strip()]
+                all_farms = env['farm.farm'].sudo().search([])
+                matching_farm_ids = [f.id for f in all_farms if (f.code or "").lower() in farm_codes]
+                domain.append(('farm_id', 'in', matching_farm_ids))
+
+            sub_unit_param = kwargs.get('sub_unit') or kwargs.get('sub_unit_code')
+            if sub_unit_param:
+                domain.append(('sub_unit_id.code', '=ilike', str(sub_unit_param).strip()))
+
+            emp_param = kwargs.get('employee_id')
+            if emp_param:
+                emp_str = str(emp_param).strip()
+                domain.extend(['|', ('fms_employee_id', '=ilike', emp_str), ('employee_id.employee_code', '=ilike', emp_str)])
+
+            if kwargs.get('date_from'):
+                domain.append(('date', '>=', str(kwargs.get('date_from')).strip()))
+            if kwargs.get('date_to'):
+                domain.append(('date', '<=', str(kwargs.get('date_to')).strip()))
+            if kwargs.get('status'):
+                domain.append(('state', '=', str(kwargs.get('status')).strip().lower()))
+            if kwargs.get('payment_status'):
+                domain.append(('payment_status', '=', str(kwargs.get('payment_status')).strip().lower()))
+            if kwargs.get('payment_type'):
+                domain.append(('entry_type', '=', str(kwargs.get('payment_type')).strip().lower()))
+
+            try:
+                limit = min(max(int(kwargs.get('limit', 100)), 1), 1000)
+            except (ValueError, TypeError):
+                limit = 100
+            try:
+                offset = max(int(kwargs.get('offset', 0)), 0)
+            except (ValueError, TypeError):
+                offset = 0
+
+            total_count = env['farm.work.entry'].search_count(domain)
+            entries = env['farm.work.entry'].search(domain, limit=limit, offset=offset, order='date desc, id desc')
+
+            return self._json_response({
+                "status": "success",
+                "database": db_name,
+                "total_count": total_count,
+                "count": len(entries),
+                "limit": limit,
+                "offset": offset,
+                "data": [_format_entry(e) for e in entries]
+            }, status=200)
+
+        except Exception as e:
+            _logger.error("Error retrieving work entries in REST API: %s", str(e), exc_info=True)
+            return self._json_response({
+                "status": "error",
+                "message": f"Server error: {str(e)}"
+            }, status=500)
+        finally:
+            if cr:
+                cr.close()
+
 
