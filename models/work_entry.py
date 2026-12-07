@@ -352,15 +352,25 @@ class FarmWorkEntry(models.Model):
             if self.score_value in score_map:
                 self.work_duration = score_map[self.score_value]
 
-    @api.depends('activity_id', 'farm_id')
+    @api.depends('activity_id', 'farm_id', 'employee_id', 'employee_id.contract_id.daily_rate', 'entry_type')
     def _compute_rates(self):
         for entry in self:
             rate = 0.0
             uom = False
+            is_fixed = (entry.entry_type == 'fixed') or (entry.activity_id and entry.activity_id.type == 'fixed')
+
+            # 0. Priority for Fixed Rate: active contract daily_rate (wage / 30)
+            if is_fixed and entry.employee_id and entry.employee_id.contract_id:
+                contract = entry.employee_id.contract_id
+                if contract.state == 'open' and getattr(contract, 'daily_rate', 0.0) > 0:
+                    rate = contract.daily_rate
+                    uom = 'Birr/Day'
+
             if entry.activity_id:
-                uom = entry.activity_id.uom_name or ('Birr/Day' if entry.activity_id.type == 'fixed' else 'Birr/Kg')
-                # 1. Look for farm-specific norm
-                if entry.farm_id:
+                if not uom:
+                    uom = entry.activity_id.uom_name or ('Birr/Day' if entry.activity_id.type == 'fixed' else 'Birr/Kg')
+                # 1. Fallback: Look for farm-specific norm
+                if rate <= 0 and entry.farm_id:
                     norm_rec = self.env['farm.activity.norm'].search([
                         ('activity_id', '=', entry.activity_id.id),
                         ('farm_id', '=', entry.farm_id.id),
