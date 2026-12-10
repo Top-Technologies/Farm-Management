@@ -36,12 +36,35 @@ class HrEmployee(models.Model):
     ], string='Employee Classification', default=_default_farm_employee_type, required=False, tracking=True)
 
     # Sub Function flag (Used for filtering employees in API calls)
+    sub_function_choice = fields.Selection([
+        ('yes', 'Yes'),
+        ('no', 'No'),
+    ], string='Sub Function', tracking=True,
+       help='Select whether this employee belongs to a Sub Function (mandatory before saving).')
+
     is_sub_function = fields.Boolean(
         string='Sub Function',
-        default=False,
+        compute='_compute_is_sub_function',
+        inverse='_inverse_is_sub_function',
+        store=True,
         tracking=True,
         help='Check if this employee belongs to a Sub Function (used for API and workforce filtering).'
     )
+
+    @api.depends('sub_function_choice')
+    def _compute_is_sub_function(self):
+        for emp in self:
+            emp.is_sub_function = (emp.sub_function_choice == 'yes')
+
+    def _inverse_is_sub_function(self):
+        for emp in self:
+            emp.sub_function_choice = 'yes' if emp.is_sub_function else 'no'
+
+    @api.constrains('farm_employee_type', 'initial_sub_unit_id')
+    def _check_hud_assignment(self):
+        for emp in self:
+            if emp.farm_employee_type in ('permanent', 'temporary') and not emp.initial_sub_unit_id:
+                raise ValidationError(_('Assigned Sub Unit (Hud) is mandatory for Farm and Temporary employees.'))
 
     # Employment Term: Contract vs Permanent (Applicable for Head Office and Farm employees)
     employment_term = fields.Selection([
