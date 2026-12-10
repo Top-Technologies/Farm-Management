@@ -39,9 +39,9 @@
             </div>
 
 
-            <!-- Place Sub Function Checkbox directly below Company -->
+            <!-- Place Sub Function Selection directly below Company -->
             <xpath expr="//field[@name='company_id'][@groups='base.group_multi_company']" position="after">
-                <field name="is_sub_function"/>
+                <field name="sub_function_choice" widget="radio" options="{'horizontal': true}" required="1"/>
             </xpath>
 
             <!-- Mandatory Classification & Location Placement -->
@@ -112,7 +112,7 @@
                             <group>
                                 <field name="initial_farm_id" options="{'no_create': True}" required="farm_employee_type not in ('head_office', 'cpw', 'jimma_head_office', 'bebeka_head_office')" placeholder="Select Farm..."/>
                                 <field name="initial_sub_farm_id" options="{'no_create': True}" domain="[('farm_id', '=', initial_farm_id)] if initial_farm_id else []" placeholder="Select Sub Farm (Optional)..."/>
-                                <field name="initial_sub_unit_id" options="{'no_create': True}" domain="[('sub_farm_id', '=', initial_sub_farm_id)] if initial_sub_farm_id else ([('farm_id', '=', initial_farm_id)] if initial_farm_id else [])" placeholder="Select Sub Unit (Optional)..."/>
+                                <field name="initial_sub_unit_id" options="{'no_create': True}" domain="[('sub_farm_id', '=', initial_sub_farm_id)] if initial_sub_farm_id else ([('farm_id', '=', initial_farm_id)] if initial_farm_id else [])" required="farm_employee_type in ('permanent', 'temporary')" placeholder="Select Sub Unit (Hud)..."/>
                                 <field name="initial_block_id" options="{'no_create': True}" domain="[('sub_unit_id', '=', initial_sub_unit_id)] if initial_sub_unit_id else ([('sub_farm_id', '=', initial_sub_farm_id)] if initial_sub_farm_id else ([('farm_id', '=', initial_farm_id)] if initial_farm_id else []))" placeholder="Select Block (Optional)..."/>
                             </group>
                         </div>
