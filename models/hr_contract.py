@@ -770,9 +770,12 @@ class HrContract(models.Model):
             # Force country_code != 'US' so US pre-tax/post-tax benefits remain hidden
             contract.country_code = 'ET'
 
-    @api.depends('salary_grade_id', 'salary_grade')
+    @api.depends('salary_grade_id', 'salary_grade', 'farm_employee_type')
     def _compute_transport_policy(self):
         for c in self:
+            if c.farm_employee_type in ('permanent', 'temporary', 'zemach'):
+                c.transport_allowance_rule = 'none'
+                continue
             grade_val = c.salary_grade_id.grade if c.salary_grade_id else (int(c.salary_grade) if c.salary_grade else False)
             if not grade_val:
                 c.transport_allowance_rule = 'fixed_4000'
@@ -1360,6 +1363,12 @@ class HrContract(models.Model):
                 vals['date_start'] = fields.Date.today()
 
         return super().create(vals_list)
+
+    @api.constrains('farm_employee_type', 'wage')
+    def _check_fixed_rate_wage(self):
+        for contract in self:
+            if contract.farm_employee_type in ('permanent', 'temporary') and (contract.wage or 0.0) <= 0.0:
+                raise ValidationError(_('Salary / Daily Wage Rate must be greater than 0 for Farm and Temporary (fixed-rate) workers.'))
 
     def write(self, vals):
         return super().write(vals)
