@@ -2216,4 +2216,145 @@ class EmployeeAPI(http.Controller):
             if cr:
                 cr.close()
 
+    # -------------------------------------------------------------------------
+    # PUT/PATCH /api/sub_farms/<identifier>
+    # -------------------------------------------------------------------------
+    @http.route([
+        '/api/sub_farms/<sub_farm_identifier>',
+        '/odoo/api/sub_farms/<sub_farm_identifier>',
+        '/api/fms/sub_farms/<sub_farm_identifier>',
+        '/odoo/api/fms/sub_farms/<sub_farm_identifier>',
+    ], type='http', auth='none', methods=['PUT', 'PATCH', 'OPTIONS'], csrf=False, cors='*')
+    def update_sub_farm(self, sub_farm_identifier=None, **kwargs):
+        if request.httprequest.method == 'OPTIONS':
+            return self._json_response({}, status=200)
+        env, cr, db_name = self._get_env_and_user()
+        if not env:
+            return self._json_response({"status": "error", "message": "Database not found."}, status=500)
+        try:
+            body = json.loads(request.httprequest.data.decode('utf-8') or '{}')
+            target = str(sub_farm_identifier).strip()
+            domain = [('id', '=', int(target))] if target.isdigit() else [('code', '=ilike', target)]
+            rec = env['farm.sub.farm'].search(domain, limit=1)
+            if not rec:
+                return self._json_response({"status": "error", "message": f"Sub Farm '{target}' not found."}, status=404)
+            vals = {}
+            for f in ('name', 'code'):
+                if f in body:
+                    vals[f] = body[f]
+            if 'farm_code' in body:
+                farm = env['farm.farm'].search([('code', '=ilike', str(body['farm_code']).strip())], limit=1)
+                if farm:
+                    vals['farm_id'] = farm.id
+            if 'farm_id' in body and str(body['farm_id']).isdigit():
+                vals['farm_id'] = int(body['farm_id'])
+            if vals:
+                rec.write(vals)
+                cr.commit()
+            return self._json_response({
+                "status": "success",
+                "database": db_name,
+                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "farm_id": rec.farm_id.id if rec.farm_id else None}
+            }, status=200)
+        except Exception as e:
+            if cr: cr.rollback()
+            return self._json_response({"status": "error", "message": str(e)}, status=500)
+        finally:
+            if cr:
+                cr.close()
+
+    # -------------------------------------------------------------------------
+    # PUT/PATCH /api/sub_units/<identifier>
+    # -------------------------------------------------------------------------
+    @http.route([
+        '/api/sub_units/<sub_unit_identifier>',
+        '/odoo/api/sub_units/<sub_unit_identifier>',
+        '/api/fms/sub_units/<sub_unit_identifier>',
+        '/odoo/api/fms/sub_units/<sub_unit_identifier>',
+    ], type='http', auth='none', methods=['PUT', 'PATCH', 'OPTIONS'], csrf=False, cors='*')
+    def update_sub_unit(self, sub_unit_identifier=None, **kwargs):
+        if request.httprequest.method == 'OPTIONS':
+            return self._json_response({}, status=200)
+        env, cr, db_name = self._get_env_and_user()
+        if not env:
+            return self._json_response({"status": "error", "message": "Database not found."}, status=500)
+        try:
+            body = json.loads(request.httprequest.data.decode('utf-8') or '{}')
+            target = str(sub_unit_identifier).strip()
+            domain = [('id', '=', int(target))] if target.isdigit() else [('code', '=ilike', target)]
+            rec = env['farm.sub.unit'].search(domain, limit=1)
+            if not rec:
+                return self._json_response({"status": "error", "message": f"Sub Unit '{target}' not found."}, status=404)
+            vals = {}
+            for f in ('name', 'code'):
+                if f in body:
+                    vals[f] = body[f]
+            if 'sub_farm_code' in body:
+                sf = env['farm.sub.farm'].search([('code', '=ilike', str(body['sub_farm_code']).strip())], limit=1)
+                if sf:
+                    vals['sub_farm_id'] = sf.id
+            if 'sub_farm_id' in body and str(body['sub_farm_id']).isdigit():
+                vals['sub_farm_id'] = int(body['sub_farm_id'])
+            if vals:
+                rec.write(vals)
+                cr.commit()
+            return self._json_response({
+                "status": "success",
+                "database": db_name,
+                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "sub_farm_id": rec.sub_farm_id.id if rec.sub_farm_id else None}
+            }, status=200)
+        except Exception as e:
+            if cr: cr.rollback()
+            return self._json_response({"status": "error", "message": str(e)}, status=500)
+        finally:
+            if cr:
+                cr.close()
+
+    # -------------------------------------------------------------------------
+    # PUT/PATCH /api/blocks/<identifier>
+    # -------------------------------------------------------------------------
+    @http.route([
+        '/api/blocks/<block_identifier>',
+        '/odoo/api/blocks/<block_identifier>',
+        '/api/fms/blocks/<block_identifier>',
+        '/odoo/api/fms/blocks/<block_identifier>',
+    ], type='http', auth='none', methods=['PUT', 'PATCH', 'OPTIONS'], csrf=False, cors='*')
+    def update_block(self, block_identifier=None, **kwargs):
+        if request.httprequest.method == 'OPTIONS':
+            return self._json_response({}, status=200)
+        env, cr, db_name = self._get_env_and_user()
+        if not env:
+            return self._json_response({"status": "error", "message": "Database not found."}, status=500)
+        try:
+            body = json.loads(request.httprequest.data.decode('utf-8') or '{}')
+            target = str(block_identifier).strip()
+            domain = [('id', '=', int(target))] if target.isdigit() else [('code', '=ilike', target)]
+            rec = env['farm.block'].search(domain, limit=1)
+            if not rec:
+                return self._json_response({"status": "error", "message": f"Block '{target}' not found."}, status=404)
+            vals = {}
+            for f in ('name', 'code', 'area', 'crop_name'):
+                if f in body:
+                    vals[f] = body[f]
+            if 'sub_unit_code' in body:
+                su = env['farm.sub.unit'].search([('code', '=ilike', str(body['sub_unit_code']).strip())], limit=1)
+                if su:
+                    vals['sub_unit_id'] = su.id
+            if 'sub_unit_id' in body and str(body['sub_unit_id']).isdigit():
+                vals['sub_unit_id'] = int(body['sub_unit_id'])
+            if vals:
+                rec.write(vals)
+                cr.commit()
+            return self._json_response({
+                "status": "success",
+                "database": db_name,
+                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "sub_unit_id": rec.sub_unit_id.id if rec.sub_unit_id else None, "area": rec.area, "crop_name": rec.crop_name or ""}
+            }, status=200)
+        except Exception as e:
+            if cr: cr.rollback()
+            return self._json_response({"status": "error", "message": str(e)}, status=500)
+        finally:
+            if cr:
+                cr.close()
+
 
