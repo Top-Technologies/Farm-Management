@@ -343,6 +343,9 @@
                             <div t-if="employee.gender">
                                 Gender: <span t-field="employee.gender"/>
                             </div>
+                            <div t-if="employee.private_street or employee.private_city or employee.private_country_id">
+                                Address: <span t-out="', '.join(p for p in [employee.private_street, employee.private_street2, employee.private_city, employee.private_state_id.name, employee.private_country_id.name] if p)"/>
+                            </div>
                         </div>
                     </td>
                 </tr>
