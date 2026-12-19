@@ -197,6 +197,13 @@
             <field name="global" eval="True"/>
         </record>
 
+        <record id="hr_salary_attachment_classification_rule" model="ir.rule">
+            <field name="name">Salary Attachment Classification &amp; Farm Segregation Rule</field>
+            <field name="model_id" ref="hr_payroll.model_hr_salary_attachment"/>
+            <field name="domain_force">['|', ('employee_ids.user_id', '=', user.id), '&amp;', ('employee_ids.farm_employee_type', 'in', user._get_allowed_farm_employee_types()), '|', ('employee_ids.farm_employee_type', 'not in', ['permanent', 'temporary', 'zemach']), '|', ('employee_ids.current_farm_id', 'in', user._get_allowed_farm_ids()), ('employee_ids.initial_farm_id', 'in', user._get_allowed_farm_ids())]</field>
+            <field name="global" eval="True"/>
+        </record>
+
         <record id="farm_work_entry_classification_rule" model="ir.rule">
             <field name="name">Work Entry Classification &amp; Farm Segregation Rule</field>
             <field name="model_id" ref="model_farm_work_entry"/>
