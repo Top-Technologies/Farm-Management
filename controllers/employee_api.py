@@ -1701,6 +1701,8 @@ class EmployeeAPI(http.Controller):
                 return self._json_response({"status": "error", "message": f"Farm '{target_str}' not found."}, status=404)
 
             vals = {}
+            if 'right_code' in payload:
+                vals['right_code'] = str(payload['right_code']).strip() if payload['right_code'] is not None else False
             if 'name' in payload and str(payload['name']).strip():
                 vals['name'] = str(payload['name']).strip()
 
@@ -2254,13 +2256,15 @@ class EmployeeAPI(http.Controller):
                     vals['farm_id'] = farm.id
             if 'farm_id' in body and str(body['farm_id']).isdigit():
                 vals['farm_id'] = int(body['farm_id'])
+            if 'right_code' in body:
+                vals['right_code'] = str(body['right_code']).strip() if body['right_code'] is not None else False
             if vals:
                 rec.write(vals)
                 cr.commit()
             return self._json_response({
                 "status": "success",
                 "database": db_name,
-                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "farm_id": rec.farm_id.id if rec.farm_id else None}
+                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "right_code": rec.right_code or "", "farm_id": rec.farm_id.id if rec.farm_id else None}
             }, status=200)
         except Exception as e:
             if cr: cr.rollback()
@@ -2345,13 +2349,15 @@ class EmployeeAPI(http.Controller):
                     vals['sub_farm_id'] = sf.id
             if 'sub_farm_id' in body and str(body['sub_farm_id']).isdigit():
                 vals['sub_farm_id'] = int(body['sub_farm_id'])
+            if 'right_code' in body:
+                vals['right_code'] = str(body['right_code']).strip() if body['right_code'] is not None else False
             if vals:
                 rec.write(vals)
                 cr.commit()
             return self._json_response({
                 "status": "success",
                 "database": db_name,
-                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "sub_farm_id": rec.sub_farm_id.id if rec.sub_farm_id else None}
+                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "right_code": rec.right_code or "", "sub_farm_id": rec.sub_farm_id.id if rec.sub_farm_id else None}
             }, status=200)
         except Exception as e:
             if cr: cr.rollback()
@@ -2436,13 +2442,15 @@ class EmployeeAPI(http.Controller):
                     vals['sub_unit_id'] = su.id
             if 'sub_unit_id' in body and str(body['sub_unit_id']).isdigit():
                 vals['sub_unit_id'] = int(body['sub_unit_id'])
+            if 'right_code' in body:
+                vals['right_code'] = str(body['right_code']).strip() if body['right_code'] is not None else False
             if vals:
                 rec.write(vals)
                 cr.commit()
             return self._json_response({
                 "status": "success",
                 "database": db_name,
-                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "sub_unit_id": rec.sub_unit_id.id if rec.sub_unit_id else None, "area": rec.area, "crop_name": rec.crop_name or ""}
+                "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "right_code": rec.right_code or "", "sub_unit_id": rec.sub_unit_id.id if rec.sub_unit_id else None, "area": rec.area, "crop_name": rec.crop_name or ""}
             }, status=200)
         except Exception as e:
             if cr: cr.rollback()
