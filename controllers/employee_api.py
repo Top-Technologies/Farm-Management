@@ -1450,6 +1450,7 @@ class EmployeeAPI(http.Controller):
                                 "id": bk.id,
                                 "name": bk.name,
                                 "code": bk.code or "",
+                                "right_code": bk.right_code or "",
                                 "sub_unit_id": su.id,
                                 "sub_unit_code": su.code or "",
                                 "sub_farm_id": sf.id,
@@ -1480,6 +1481,7 @@ class EmployeeAPI(http.Controller):
                             "id": su.id,
                             "name": su.name,
                             "code": su.code or "",
+                            "right_code": su.right_code or "",
                             "hudad_number": su.hudad_number or "",
                             "sub_farm_id": sf.id,
                             "sub_farm_code": sf.code or "",
@@ -1503,6 +1505,7 @@ class EmployeeAPI(http.Controller):
                         "id": sf.id,
                         "name": sf.name,
                         "code": sf.code or "",
+                        "right_code": sf.right_code or "",
                         "farm_id": farm.id,
                         "farm_code": farm.code or "",
                         "manager": {
@@ -1520,6 +1523,7 @@ class EmployeeAPI(http.Controller):
                     "id": farm.id,
                     "name": farm.name,
                     "code": farm.code or "",
+                    "right_code": farm.right_code or "",
                     "company": {
                         "id": farm.company_id.id,
                         "name": farm.company_id.name
@@ -1560,6 +1564,7 @@ class EmployeeAPI(http.Controller):
             "id": farm.id,
             "name": farm.name,
             "code": farm.code or "",
+            "right_code": farm.right_code or "",
             "active": farm.active,
             "company_id": farm.company_id.id if farm.company_id else None,
             "company_name": farm.company_id.name if farm.company_id else "",
