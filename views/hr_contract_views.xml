@@ -333,9 +333,12 @@
                                 </div>
                                 <div class="card-body">
                                     <group class="mb-0">
-                                        <field name="allowance_acting_position" widget="monetary"/>
+                                        <field name="allowance_acting" widget="monetary"/>
+                                        <field name="allowance_position" widget="monetary"/>
                                         <field name="allowance_bulk_loading" widget="monetary"/>
                                         <field name="allowance_other" widget="monetary"/>
+                                        <field name="allowance_melling_revenue" widget="monetary"/>
+                                        <field name="allowance_other_activities" widget="monetary"/>
                                     </group>
                                 </div>
                             </div>
@@ -358,6 +361,8 @@
                                                 <field name="deduction_other" widget="monetary"/>
                                                 <field name="deduction_penalty" widget="monetary"/>
                                                 <field name="deduction_red_cross" widget="monetary"/>
+                                                <field name="deduction_guest_house_receivable" widget="monetary"/>
+                                                <field name="deduction_exercise_book" widget="monetary"/>
                                             </group>
                                         </div>
                                         <div class="col-md-6">
@@ -368,11 +373,34 @@
                                                 <field name="deduction_labor_union" widget="monetary"/>
                                                 <field name="deduction_oil" widget="monetary"/>
                                                 <field name="deduction_floor" widget="monetary"/>
+                                                <field name="deduction_farm_tools" widget="monetary"/>
                                             </group>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </page>
+                <page string="Additional Deduction" name="additional_deduction" invisible="farm_employee_type in ('head_office', 'jimma_head_office', 'bebeka_head_office', False)">
+                    <div class="alert alert-info mb-3" role="alert">
+                        <strong>Additional Farm Deductions</strong> — Visible only for Farm employees.
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <group>
+                                <field name="deduction_michael_church" widget="monetary"/>
+                                <field name="deduction_gebriel_church" widget="monetary"/>
+                                <field name="deduction_mariam_church" widget="monetary"/>
+                                <field name="deduction_silase_church" widget="monetary"/>
+                            </group>
+                        </div>
+                        <div class="col-md-6">
+                            <group>
+                                <field name="deduction_mekan_eyesus_church" widget="monetary"/>
+                                <field name="deduction_mulu_wongel_church" widget="monetary"/>
+                                <field name="deduction_muslim_masjid" widget="monetary"/>
+                            </group>
                         </div>
                     </div>
                 </page>

@@ -230,6 +230,76 @@ class HrEmployee(models.Model):
         tracking=True,
         help='Mandatory Date of Birth. Minimum legal employment age is 18 years.',
     )
+    birthday_ec = fields.Char(
+        string='Date of Birth (EC)',
+        compute='_compute_birthday_ec',
+        inverse='_inverse_birthday_ec',
+        help='Ethiopian Calendar Date of Birth in DD/MM/YYYY format (e.g. 14/05/1979).',
+    )
+
+    @staticmethod
+    def _gc_to_ec_str(gc_date):
+        if not gc_date:
+            return ''
+        y, m, d = gc_date.year, gc_date.month, gc_date.day
+        a = (14 - m) // 12
+        yy = y + 4800 - a
+        mm = m + 12 * a - 3
+        jdn = d + ((153 * mm + 2) // 5) + 365 * yy + (yy // 4) - (yy // 100) + (yy // 400) - 32045
+        r = (jdn - 1723856) % 1461
+        n = (r % 365) + 365 * (r // 1460)
+        ec_year = 4 * ((jdn - 1723856) // 1461) + (r // 365) - (r // 1460)
+        ec_month = (n // 30) + 1
+        ec_day = (n % 30) + 1
+        return f"{ec_day:02d}/{ec_month:02d}/{ec_year:04d}"
+
+    @staticmethod
+    def _ec_str_to_gc(ec_str):
+        if not ec_str:
+            return False
+        s = ec_str.strip().replace('-', '/')
+        parts = s.split('/')
+        if len(parts) != 3:
+            return False
+        try:
+            p0, p1, p2 = int(parts[0]), int(parts[1]), int(parts[2])
+        except ValueError:
+            return False
+        if p0 > 1900:
+            ec_year, ec_month, ec_day = p0, p1, p2
+        else:
+            ec_day, ec_month, ec_year = p0, p1, p2
+        if not (1 <= ec_month <= 13 and 1 <= ec_day <= 30):
+            return False
+        jdn = 1723856 + 365 + 365 * (ec_year - 1) + (ec_year // 4) + 30 * ec_month + ec_day - 31
+        a = jdn + 32044
+        b = (4 * a + 3) // 146097
+        c = a - (146097 * b) // 4
+        d = (4 * c + 3) // 1461
+        e = c - (1461 * d) // 4
+        m = (5 * e + 2) // 153
+        day = e - (153 * m + 2) // 5 + 1
+        month = m + 3 - 12 * (m // 10)
+        year = 100 * b + d - 4800 + (m // 10)
+        return fields.Date.to_date(f"{year:04d}-{month:02d}-{day:02d}")
+
+    @api.depends('birthday')
+    def _compute_birthday_ec(self):
+        for emp in self:
+            emp.birthday_ec = self._gc_to_ec_str(emp.birthday)
+
+    def _inverse_birthday_ec(self):
+        for emp in self:
+            gc = self._ec_str_to_gc(emp.birthday_ec)
+            if gc:
+                emp.birthday = gc
+
+    @api.onchange('birthday_ec')
+    def _onchange_birthday_ec(self):
+        if self.birthday_ec:
+            gc = self._ec_str_to_gc(self.birthday_ec)
+            if gc:
+                self.birthday = gc
     age = fields.Integer(
         string='Age',
         compute='_compute_employee_age',

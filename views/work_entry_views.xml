@@ -24,6 +24,7 @@
                 <field name="date"/>
                 <field name="employee_id" widget="many2one_avatar_employee"/>
                 <field name="fms_employee_id" optional="show"/>
+                <field name="designated_id" optional="show"/>
                 <field name="entry_type" widget="badge" decoration-info="entry_type == 'piece_rate'" decoration-success="entry_type == 'fixed'"/>
                 <field name="farm_id"/>
                 <field name="sub_unit_id"/>
@@ -65,6 +66,7 @@
                             <field name="date" readonly="state == 'confirmed' or payment_status == 'paid'"/>
                             <field name="employee_id" widget="many2one_avatar_employee" readonly="state == 'confirmed' or payment_status == 'paid'"/>
                             <field name="fms_employee_id"/>
+                            <field name="designated_id"/>
                             <field name="employee_type" widget="badge" decoration-primary="employee_type == 'permanent'" decoration-warning="employee_type == 'temporary'" decoration-info="employee_type == 'zemach'"/>
                             <field name="activity_id" options="{'no_create': True}" readonly="state == 'confirmed' or payment_status == 'paid'"/>
                             <field name="activity_code"/>

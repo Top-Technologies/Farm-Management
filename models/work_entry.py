@@ -57,6 +57,12 @@ class FarmWorkEntry(models.Model):
         index=True,
         help='Auto-generated identifier in format: [FarmCode][TypeCode][SequentialNumber] (e.g. FM01T0001, FM03Z5283)',
     )
+    designated_id = fields.Char(
+        string='Designated ID',
+        tracking=True,
+        index=True,
+        help='Optional custom/external Designated ID for this work entry.',
+    )
     employee_type = fields.Selection(
         related='employee_id.farm_employee_type',
         string='Employee Classification',

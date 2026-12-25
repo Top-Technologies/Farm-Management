@@ -2102,6 +2102,7 @@ class EmployeeAPI(http.Controller):
                         "employee_id": (emp.fms_employee_id or emp.employee_code or "") if emp else "",
                         "name": emp.name if emp else "",
                     } if emp else None,
+                    "designated_id": entry.designated_id or "",
                     "payment_type": entry_type_labels.get(entry.entry_type, entry.entry_type or ""),
                     "payment_type_code": entry.entry_type or "",
                     "farm": {
@@ -2264,6 +2265,50 @@ class EmployeeAPI(http.Controller):
                 cr.close()
 
     # -------------------------------------------------------------------------
+    # PUT/PATCH /api/work_entries/<entry_identifier>
+    # -------------------------------------------------------------------------
+    @http.route([
+        '/api/work_entries/<path:entry_identifier>',
+        '/odoo/api/work_entries/<path:entry_identifier>',
+        '/api/fms/work_entries/<path:entry_identifier>',
+        '/odoo/api/fms/work_entries/<path:entry_identifier>',
+    ], type='http', auth='none', methods=['PUT', 'PATCH', 'OPTIONS'], csrf=False, cors='*')
+    def update_work_entry(self, entry_identifier=None, **kwargs):
+        if request.httprequest.method == 'OPTIONS':
+            return self._json_response({}, status=200)
+        env, cr, db_name = self._get_env_and_user()
+        if not env:
+            return self._json_response({"status": "error", "message": "Database not found."}, status=500)
+        try:
+            body = json.loads(request.httprequest.data.decode('utf-8') or '{}')
+            target = str(entry_identifier).strip()
+            domain = [('id', '=', int(target))] if target.isdigit() else [('name', '=ilike', target)]
+            entry = env['farm.work.entry'].search(domain, limit=1)
+            if not entry:
+                return self._json_response({"status": "error", "message": f"Work entry '{target}' not found."}, status=404)
+            vals = {}
+            if 'designated_id' in body:
+                vals['designated_id'] = body['designated_id']
+            if vals:
+                entry.write(vals)
+                cr.commit()
+            return self._json_response({
+                "status": "success",
+                "database": db_name,
+                "data": {
+                    "id": entry.id,
+                    "reference": entry.name,
+                    "designated_id": entry.designated_id or "",
+                }
+            }, status=200)
+        except Exception as e:
+            if cr: cr.rollback()
+            return self._json_response({"status": "error", "message": str(e)}, status=500)
+        finally:
+            if cr:
+                cr.close()
+
+    # -------------------------------------------------------------------------
     # PUT/PATCH /api/sub_units/<identifier>
     # -------------------------------------------------------------------------
     @http.route([
@@ -2311,6 +2356,50 @@ class EmployeeAPI(http.Controller):
                 cr.close()
 
     # -------------------------------------------------------------------------
+    # PUT/PATCH /api/work_entries/<entry_identifier>
+    # -------------------------------------------------------------------------
+    @http.route([
+        '/api/work_entries/<path:entry_identifier>',
+        '/odoo/api/work_entries/<path:entry_identifier>',
+        '/api/fms/work_entries/<path:entry_identifier>',
+        '/odoo/api/fms/work_entries/<path:entry_identifier>',
+    ], type='http', auth='none', methods=['PUT', 'PATCH', 'OPTIONS'], csrf=False, cors='*')
+    def update_work_entry(self, entry_identifier=None, **kwargs):
+        if request.httprequest.method == 'OPTIONS':
+            return self._json_response({}, status=200)
+        env, cr, db_name = self._get_env_and_user()
+        if not env:
+            return self._json_response({"status": "error", "message": "Database not found."}, status=500)
+        try:
+            body = json.loads(request.httprequest.data.decode('utf-8') or '{}')
+            target = str(entry_identifier).strip()
+            domain = [('id', '=', int(target))] if target.isdigit() else [('name', '=ilike', target)]
+            entry = env['farm.work.entry'].search(domain, limit=1)
+            if not entry:
+                return self._json_response({"status": "error", "message": f"Work entry '{target}' not found."}, status=404)
+            vals = {}
+            if 'designated_id' in body:
+                vals['designated_id'] = body['designated_id']
+            if vals:
+                entry.write(vals)
+                cr.commit()
+            return self._json_response({
+                "status": "success",
+                "database": db_name,
+                "data": {
+                    "id": entry.id,
+                    "reference": entry.name,
+                    "designated_id": entry.designated_id or "",
+                }
+            }, status=200)
+        except Exception as e:
+            if cr: cr.rollback()
+            return self._json_response({"status": "error", "message": str(e)}, status=500)
+        finally:
+            if cr:
+                cr.close()
+
+    # -------------------------------------------------------------------------
     # PUT/PATCH /api/blocks/<identifier>
     # -------------------------------------------------------------------------
     @http.route([
@@ -2349,6 +2438,50 @@ class EmployeeAPI(http.Controller):
                 "status": "success",
                 "database": db_name,
                 "data": {"id": rec.id, "name": rec.name, "code": rec.code or "", "sub_unit_id": rec.sub_unit_id.id if rec.sub_unit_id else None, "area": rec.area, "crop_name": rec.crop_name or ""}
+            }, status=200)
+        except Exception as e:
+            if cr: cr.rollback()
+            return self._json_response({"status": "error", "message": str(e)}, status=500)
+        finally:
+            if cr:
+                cr.close()
+
+    # -------------------------------------------------------------------------
+    # PUT/PATCH /api/work_entries/<entry_identifier>
+    # -------------------------------------------------------------------------
+    @http.route([
+        '/api/work_entries/<path:entry_identifier>',
+        '/odoo/api/work_entries/<path:entry_identifier>',
+        '/api/fms/work_entries/<path:entry_identifier>',
+        '/odoo/api/fms/work_entries/<path:entry_identifier>',
+    ], type='http', auth='none', methods=['PUT', 'PATCH', 'OPTIONS'], csrf=False, cors='*')
+    def update_work_entry(self, entry_identifier=None, **kwargs):
+        if request.httprequest.method == 'OPTIONS':
+            return self._json_response({}, status=200)
+        env, cr, db_name = self._get_env_and_user()
+        if not env:
+            return self._json_response({"status": "error", "message": "Database not found."}, status=500)
+        try:
+            body = json.loads(request.httprequest.data.decode('utf-8') or '{}')
+            target = str(entry_identifier).strip()
+            domain = [('id', '=', int(target))] if target.isdigit() else [('name', '=ilike', target)]
+            entry = env['farm.work.entry'].search(domain, limit=1)
+            if not entry:
+                return self._json_response({"status": "error", "message": f"Work entry '{target}' not found."}, status=404)
+            vals = {}
+            if 'designated_id' in body:
+                vals['designated_id'] = body['designated_id']
+            if vals:
+                entry.write(vals)
+                cr.commit()
+            return self._json_response({
+                "status": "success",
+                "database": db_name,
+                "data": {
+                    "id": entry.id,
+                    "reference": entry.name,
+                    "designated_id": entry.designated_id or "",
+                }
             }, status=200)
         except Exception as e:
             if cr: cr.rollback()

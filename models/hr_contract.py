@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -264,12 +265,19 @@ class HrContract(models.Model):
         tracking=True,
         help='Monthly cash indemnity allowance paid to cashiers or employees handling cash (tax-exempt per Proclamation No. 979/2016 Art. 65).',
     )
-    allowance_acting_position = fields.Float(
-        string='Acting / Position Allowance (የተጠባባቂ/የኃላፊነት አበል)',
+    allowance_acting = fields.Float(
+        string='Acting Allowance (የተጠባባቂ አበል)',
         digits=(16, 2),
         default=0.0,
         tracking=True,
-        help='Monthly allowance for acting capacity or holding a higher position.',
+        help='Monthly allowance for acting capacity.',
+    )
+    allowance_position = fields.Float(
+        string='Position Allowance (የኃላፊነት አበል)',
+        digits=(16, 2),
+        default=0.0,
+        tracking=True,
+        help='Monthly allowance for holding a higher position.',
     )
     allowance_bulk_loading = fields.Float(
         string='Bulk Loading Allowance (የጅምላ ጭነት አበል)',
@@ -284,6 +292,18 @@ class HrContract(models.Model):
         default=0.0,
         tracking=True,
         help='Other miscellaneous monthly approved allowances.',
+    )
+    allowance_melling_revenue = fields.Float(
+        string='Melling Revenue',
+        digits=(16, 2),
+        default=0.0,
+        tracking=True,
+    )
+    allowance_other_activities = fields.Float(
+        string='Other Activities',
+        digits=(16, 2),
+        default=0.0,
+        tracking=True,
     )
     total_other_allowances = fields.Float(
         string='Total Other Allowances',
@@ -739,6 +759,16 @@ class HrContract(models.Model):
         tracking=True,
         help='Monthly commissary deduction for flour supply.',
     )
+    deduction_guest_house_receivable = fields.Float(string='Guest House Receivable', digits=(16, 2), default=0.0, tracking=True)
+    deduction_exercise_book = fields.Float(string='Exercise Book', digits=(16, 2), default=0.0, tracking=True)
+    deduction_farm_tools = fields.Float(string='Farm Tools', digits=(16, 2), default=0.0, tracking=True)
+    deduction_michael_church = fields.Float(string='Michael Church', digits=(16, 2), default=0.0, tracking=True)
+    deduction_gebriel_church = fields.Float(string='Gebriel Church', digits=(16, 2), default=0.0, tracking=True)
+    deduction_mariam_church = fields.Float(string='Mariam Church', digits=(16, 2), default=0.0, tracking=True)
+    deduction_silase_church = fields.Float(string='Silase Church', digits=(16, 2), default=0.0, tracking=True)
+    deduction_mekan_eyesus_church = fields.Float(string='Mekan Eyesus Church', digits=(16, 2), default=0.0, tracking=True)
+    deduction_mulu_wongel_church = fields.Float(string='Mulu Wongel Church', digits=(16, 2), default=0.0, tracking=True)
+    deduction_muslim_masjid = fields.Float(string='Muslim Masjid', digits=(16, 2), default=0.0, tracking=True)
     total_other_deductions = fields.Float(
         string='Total Other Deductions',
         compute='_compute_all_deductions',
@@ -858,13 +888,17 @@ class HrContract(models.Model):
     @api.depends(
         'wage', 'allowance_transport', 'allowance_hardship', 'allowance_retroactive',
         'allowance_overtime', 'allowance_cash_indemnity',
-        'allowance_acting_position', 'allowance_bulk_loading', 'allowance_other',
+        'allowance_acting', 'allowance_position', 'allowance_bulk_loading', 'allowance_other',
+        'allowance_melling_revenue', 'allowance_other_activities',
     )
     def _compute_all_allowances(self):
         for c in self:
-            other_allow = (c.allowance_acting_position or 0.0) + \
+            other_allow = (c.allowance_acting or 0.0) + \
+                          (c.allowance_position or 0.0) + \
                           (c.allowance_bulk_loading or 0.0) + \
-                          (c.allowance_other or 0.0)
+                          (c.allowance_other or 0.0) + \
+                          (c.allowance_melling_revenue or 0.0) + \
+                          (c.allowance_other_activities or 0.0)
             c.total_other_allowances = other_allow
 
             ot_amt = getattr(c, 'total_ot_amount', 0.0) or c.allowance_overtime or 0.0
@@ -925,7 +959,12 @@ class HrContract(models.Model):
                  (c.deduction_penalty or 0.0) + (c.deduction_red_cross or 0.0) + \
                  (c.deduction_rice or 0.0) + (c.deduction_service_charge or 0.0) + \
                  (c.deduction_kidney_support or 0.0) + (c.deduction_labor_union or 0.0) + \
-                 (c.deduction_oil or 0.0) + (c.deduction_floor or 0.0)
+                 (c.deduction_oil or 0.0) + (c.deduction_floor or 0.0) + \
+                 (c.deduction_guest_house_receivable or 0.0) + (c.deduction_exercise_book or 0.0) + \
+                 (c.deduction_farm_tools or 0.0) + (c.deduction_michael_church or 0.0) + \
+                 (c.deduction_gebriel_church or 0.0) + (c.deduction_mariam_church or 0.0) + \
+                 (c.deduction_silase_church or 0.0) + (c.deduction_mekan_eyesus_church or 0.0) + \
+                 (c.deduction_mulu_wongel_church or 0.0) + (c.deduction_muslim_masjid or 0.0)
 
             c.total_statutory_deductions = c1
             c.total_loan_deductions = c2
@@ -1042,7 +1081,7 @@ class HrContract(models.Model):
     # =========================================================================
     @api.depends(
         'wage', 'taxable_transport_allowance', 'allowance_transport', 'allowance_hardship',
-        'allowance_overtime', 'allowance_acting_position', 'allowance_bulk_loading', 'allowance_other',
+        'allowance_overtime', 'allowance_acting', 'allowance_position', 'allowance_bulk_loading', 'allowance_other', 'allowance_melling_revenue', 'allowance_other_activities',
         'has_pension'
     )
     def _compute_statutory_taxes(self):
@@ -1059,8 +1098,8 @@ class HrContract(models.Model):
             ot_amt = getattr(c, 'total_ot_amount', 0.0) or c.allowance_overtime or 0.0
             taxable = wage + trans_taxable + \
                       (c.allowance_hardship or 0.0) + ot_amt + \
-                      (c.allowance_acting_position or 0.0) + (c.allowance_bulk_loading or 0.0) + \
-                      (c.allowance_other or 0.0)
+                      (c.allowance_acting or 0.0) + (c.allowance_position or 0.0) + (c.allowance_bulk_loading or 0.0) + \
+                      (c.allowance_other or 0.0) + (c.allowance_melling_revenue or 0.0) + (c.allowance_other_activities or 0.0)
 
             if taxable <= 2000:
                 tax = 0.0
@@ -1097,7 +1136,8 @@ class HrContract(models.Model):
     @api.onchange(
         'wage', 'taxable_transport_allowance', 'allowance_transport', 'credit_assoc_voluntary_rate',
         'has_credit_association', 'allowance_hardship', 'allowance_overtime', 'allowance_cash_indemnity',
-        'allowance_acting_position', 'allowance_bulk_loading', 'allowance_other',
+        'allowance_acting', 'allowance_position', 'allowance_bulk_loading', 'allowance_other',
+        'allowance_melling_revenue', 'allowance_other_activities',
         'has_pension',
         'deduction_ambassador_garment', 'deduction_staff_debtors', 'deduction_digoma',
         'deduction_other', 'deduction_penalty', 'deduction_red_cross',
@@ -1154,7 +1194,8 @@ class HrContract(models.Model):
         'allowance_hardship',
         'allowance_overtime',
         'allowance_cash_indemnity',
-        'allowance_acting_position',
+        'allowance_acting',
+        'allowance_position',
         'allowance_bulk_loading',
         'allowance_other',
         'has_pension',
@@ -1175,7 +1216,7 @@ class HrContract(models.Model):
             new_pension = round(wage * 0.07, 2) if c.has_pension else 0.0
             trans_taxable = c.taxable_transport_allowance or 0.0
             taxable = wage + trans_taxable + (c.allowance_hardship or 0.0) + ot_amt + \
-                      (c.allowance_acting_position or 0.0) + (c.allowance_bulk_loading or 0.0) + (c.allowance_other or 0.0)
+                      (c.allowance_acting or 0.0) + (c.allowance_position or 0.0) + (c.allowance_bulk_loading or 0.0) + (c.allowance_other or 0.0)
             if taxable <= 2000:
                 new_tax = 0.0
             elif taxable <= 4000:
@@ -1222,7 +1263,7 @@ class HrContract(models.Model):
                 c.back_pay_pension_monthly = 0.0
                 c.back_pay_pension_total = 0.0
 
-    @api.onchange('back_pay_months', 'back_pay_previous_net', 'wage', 'allowance_transport', 'taxable_transport_allowance', 'allowance_hardship', 'allowance_overtime', 'allowance_cash_indemnity', 'allowance_acting_position', 'allowance_bulk_loading', 'allowance_other', 'total_monthly_deductions')
+    @api.onchange('back_pay_months', 'back_pay_previous_net', 'wage', 'allowance_transport', 'taxable_transport_allowance', 'allowance_hardship', 'allowance_overtime', 'allowance_cash_indemnity', 'allowance_acting', 'allowance_position', 'allowance_bulk_loading', 'allowance_other', 'total_monthly_deductions')
     def _onchange_back_pay_calculator(self):
         if self.back_pay_months > 0 and not self.back_pay_previous_net:
             self._fetch_previous_payslip_data()
@@ -1238,7 +1279,7 @@ class HrContract(models.Model):
         new_pension = round(wage * 0.07, 2)
         trans_taxable = self.taxable_transport_allowance or 0.0
         taxable = wage + trans_taxable + (self.allowance_hardship or 0.0) + ot_amt + \
-                  (self.allowance_acting_position or 0.0) + (self.allowance_bulk_loading or 0.0) + (self.allowance_other or 0.0)
+                  (self.allowance_acting or 0.0) + (self.allowance_position or 0.0) + (self.allowance_bulk_loading or 0.0) + (self.allowance_other or 0.0)
         if taxable <= 2000:
             new_tax = 0.0
         elif taxable <= 4000:

@@ -358,7 +358,7 @@ else:
 alw_trans = contract.taxable_transport_allowance or 0.0
 alw_hard = contract.allowance_hardship or 0.0
 alw_ot = (result_rules['ALW_OVERTIME']['total'] if ('ALW_OVERTIME' in result_rules and result_rules['ALW_OVERTIME']['total'] is not None) else (payslip.total_ot_amount or contract.total_ot_amount or contract.allowance_overtime or 0.0))
-alw_acting = contract.allowance_acting_position or 0.0
+alw_acting = (contract.allowance_acting or 0.0) + (contract.allowance_position or 0.0)
 alw_bulk = contract.allowance_bulk_loading or 0.0
 alw_other = contract.allowance_other or 0.0
 result = basic + (alw_trans or 0.0) + alw_hard + alw_ot + alw_acting + alw_bulk + alw_other"""
@@ -372,7 +372,7 @@ result = basic + (alw_trans or 0.0) + alw_hard + alw_ot + alw_acting + alw_bulk 
                 income_tax_code = """basic = categories['BASIC'] if 'BASIC' in categories else (contract.wage or 0.0)
 alw_trans = contract.taxable_transport_allowance or 0.0
 alw_ot = (result_rules['ALW_OVERTIME']['total'] if ('ALW_OVERTIME' in result_rules and result_rules['ALW_OVERTIME']['total'] is not None) else (payslip.total_ot_amount or contract.total_ot_amount or contract.allowance_overtime or 0.0))
-alw_acting = contract.allowance_acting_position or 0.0
+alw_acting = (contract.allowance_acting or 0.0) + (contract.allowance_position or 0.0)
 alw_bulk = contract.allowance_bulk_loading or 0.0
 alw_other = contract.allowance_other or 0.0
 taxable = result_rules['TAXABLE_SALARY']['total'] if ('TAXABLE_SALARY' in result_rules and result_rules['TAXABLE_SALARY']['total'] is not None) else (basic + (alw_trans or 0.0) + (contract.allowance_hardship or 0.0) + alw_ot + alw_acting + alw_bulk + alw_other)
@@ -424,7 +424,7 @@ if contract and contract.has_pension:
                     WHERE code = 'COMP_PENSION_11';
                 """, (comp_pension_code, pension_cond))
 
-                # Ensure ALW_ACTING_POSITION rule exists directly in all permanent structures
+                # Ensure ALW_ACTING and ALW_POSITION rules exist directly in all permanent structures
                 self.env.cr.execute("""
                     INSERT INTO hr_salary_rule (
                         name, code, sequence, category_id, active, appears_on_payslip,
@@ -432,31 +432,60 @@ if contract and contract.has_pension:
                         struct_id, create_uid, write_uid, create_date, write_date
                     )
                     SELECT 
-                        '{"en_US": "Acting / Position Allowance (የተጠባባቂ/የኃላፊነት አበል)"}'::jsonb,
-                        'ALW_ACTING_POSITION',
+                        '{"en_US": "Acting Allowance (የተጠባባቂ አበል)"}'::jsonb,
+                        'ALW_ACTING',
                         39,
                         (SELECT id FROM hr_salary_rule_category WHERE code = 'ALW' LIMIT 1),
                         true, true,
                         'python',
-                        'result = bool(contract.allowance_acting_position and contract.allowance_acting_position > 0)',
+                        'result = bool(contract.allowance_acting and contract.allowance_acting > 0)',
                         'code',
-                        'result = contract.allowance_acting_position',
+                        'result = contract.allowance_acting',
                         s.id, 1, 1, NOW(), NOW()
                     FROM hr_payroll_structure s
                     WHERE (s.name = 'Permanent & Head Office Employee Structure'
                        OR s.id IN (SELECT DISTINCT struct_id FROM hr_salary_rule WHERE code = 'DED_PENSION_7' AND struct_id IS NOT NULL))
                     AND NOT EXISTS (
                         SELECT 1 FROM hr_salary_rule existing
-                        WHERE existing.struct_id = s.id AND existing.code = 'ALW_ACTING_POSITION'
+                        WHERE existing.struct_id = s.id AND existing.code = 'ALW_ACTING'
+                    );
+                    INSERT INTO hr_salary_rule (
+                        name, code, sequence, category_id, active, appears_on_payslip,
+                        condition_select, condition_python, amount_select, amount_python_compute,
+                        struct_id, create_uid, write_uid, create_date, write_date
+                    )
+                    SELECT 
+                        '{"en_US": "Position Allowance (የኃላፊነት አበል)"}'::jsonb,
+                        'ALW_POSITION',
+                        39,
+                        (SELECT id FROM hr_salary_rule_category WHERE code = 'ALW' LIMIT 1),
+                        true, true,
+                        'python',
+                        'result = bool(contract.allowance_position and contract.allowance_position > 0)',
+                        'code',
+                        'result = contract.allowance_position',
+                        s.id, 1, 1, NOW(), NOW()
+                    FROM hr_payroll_structure s
+                    WHERE (s.name = 'Permanent & Head Office Employee Structure'
+                       OR s.id IN (SELECT DISTINCT struct_id FROM hr_salary_rule WHERE code = 'DED_PENSION_7' AND struct_id IS NOT NULL))
+                    AND NOT EXISTS (
+                        SELECT 1 FROM hr_salary_rule existing
+                        WHERE existing.struct_id = s.id AND existing.code = 'ALW_POSITION'
                     );
                 """)
                 self.env.cr.execute("""
                     UPDATE hr_salary_rule
                     SET condition_select = 'python',
-                        condition_python = 'result = bool(contract.allowance_acting_position and contract.allowance_acting_position > 0)',
+                        condition_python = 'result = bool(contract.allowance_acting and contract.allowance_acting > 0)',
                         amount_select = 'code',
-                        amount_python_compute = 'result = contract.allowance_acting_position'
-                    WHERE code = 'ALW_ACTING_POSITION';
+                        amount_python_compute = 'result = contract.allowance_acting'
+                    WHERE code = 'ALW_ACTING';
+                    UPDATE hr_salary_rule
+                    SET condition_select = 'python',
+                        condition_python = 'result = bool(contract.allowance_position and contract.allowance_position > 0)',
+                        amount_select = 'code',
+                        amount_python_compute = 'result = contract.allowance_position'
+                    WHERE code = 'ALW_POSITION';
                 """)
 
                 # Synchronize new rules to other permanent structures (like Beha Land Coffee)
@@ -477,7 +506,7 @@ if contract and contract.has_pension:
                     AND r.struct_id = (SELECT id FROM hr_payroll_structure WHERE name = 'Permanent & Head Office Employee Structure' LIMIT 1)
                     AND r.code IN (
                         'DED_CREDIT_VOLUNTARY', 'BACK_PAY_TAX', 'BACK_PAY_PENSION_7', 'TOTAL_DEDUCTIONS', 'TOTAL_DEPOSITS', 'COMP_PENSION_11', 'DED_ABSENT', 'ALW_CASH_INDEMNITY',
-                        'ALW_ACTING_POSITION', 'ALW_BULK_LOADING', 'ALW_OTHER',
+                        'ALW_ACTING', 'ALW_POSITION', 'ALW_BULK_LOADING', 'ALW_OTHER',
                         'DED_AMBASSADOR_GARMENT', 'DED_STAFF_DEBTORS', 'DED_DIGOMA', 'DED_OTHER', 'DED_PENALTY', 'DED_RED_CROSS',
                         'DED_RICE', 'DED_SERVICE_CHARGE', 'DED_KIDNEY_SUPPORT', 'DED_LABOR_UNION', 'DED_OIL', 'DED_FLOOR'
                     )

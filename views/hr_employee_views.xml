@@ -68,7 +68,8 @@
                                 <label for="birthday" string="Date of Birth (DOB)"/>
                                 <div>
                                     <div class="d-flex align-items-center gap-2">
-                                         <field name="birthday" required="1" placeholder="Select Date of Birth..." class="oe_inline me-1" style="max-width: 170px !important; min-width: 140px !important;"/>
+                                         <field name="birthday_ec" placeholder="DD/MM/YYYY (EC)" class="oe_inline me-2" style="max-width: 140px !important; min-width: 120px !important;"/>
+                                         <field name="birthday" required="1" placeholder="Select Date of Birth..." class="oe_inline me-1" style="max-width: 150px !important; min-width: 130px !important;"/>
                                         <span class="badge text-bg-success px-2 py-1 d-inline-flex align-items-center gap-1"
                                               style="white-space: nowrap !important; flex-shrink: 0 !important; font-size: 0.85rem;"
                                               groups="hr.group_hr_user"
