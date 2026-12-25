@@ -228,6 +228,19 @@ result = contract.allowance_cash_indemnity
             <field name="struct_id" ref="structure_farm_permanent"/>
         </record>
 
+        <record id="rule_perm_alw_acting_position" model="hr.salary.rule">
+            <field name="category_id" ref="hr_payroll.ALW"/>
+            <field name="name">Acting / Position Allowance (የተጠባባቂ/የኃላፊነት አበል)</field>
+            <field name="code">ALW_ACTING_POSITION</field>
+            <field name="sequence">39</field>
+            <field name="active" eval="False"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = False</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = 0.0</field>
+            <field name="struct_id" ref="structure_farm_permanent"/>
+        </record>
+
         <record id="rule_perm_alw_acting" model="hr.salary.rule">
             <field name="category_id" ref="hr_payroll.ALW"/>
             <field name="name">Acting Allowance (የተጠባባቂ አበል)</field>
