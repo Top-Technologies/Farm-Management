@@ -19,6 +19,7 @@ class SubUnit(models.Model):
         tracking=True,
         help='System-generated ID based on parent Sub Farm: [SubFarmCode]SU01, [SubFarmCode]SU02...',
     )
+    right_code = fields.Char(string='Right Code', copy=False, tracking=True)
     active = fields.Boolean(default=True, tracking=True)
     color = fields.Integer(string='Color Index')
 

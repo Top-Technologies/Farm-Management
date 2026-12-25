@@ -8,6 +8,7 @@
             <list string="Sub Farms">
                 <field name="name"/>
                 <field name="code" class="fw-bold text-primary font-monospace"/>
+                <field name="right_code" optional="show"/>
                 <field name="farm_id"/>
                 <field name="manager_id" widget="many2one_avatar_employee"/>
                 <field name="area" sum="Total Area"/>
@@ -43,6 +44,7 @@
                         <div class="d-flex align-items-baseline">
                             <label for="code" class="me-2 text-muted"/>
                             <field name="code" readonly="1" force_save="1" class="fw-bold fs-4 text-primary font-monospace" style="max-width: 250px;"/>
+                            <field name="right_code" placeholder="Designated ID / Right Code" style="max-width: 250px;"/>
                         </div>
                     </div>
                     <group>

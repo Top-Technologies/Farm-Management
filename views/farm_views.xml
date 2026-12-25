@@ -8,6 +8,7 @@
             <list string="Farms">
                 <field name="name"/>
                 <field name="code"/>
+                <field name="right_code" optional="show"/>
                 <field name="manager_id" widget="many2one_avatar_employee"/>
                 <field name="sub_farm_count" string="Sub Farms"/>
                 <field name="sub_unit_count" string="Sub Units"/>
@@ -47,6 +48,7 @@
                         <div class="d-flex align-items-baseline">
                             <label for="code" class="me-2 text-muted"/>
                             <field name="code" placeholder="e.g. FM01" style="max-width: 200px;"/>
+                            <field name="right_code" placeholder="Designated ID / Right Code" style="max-width: 200px;"/>
                         </div>
                     </div>
                     <group>
@@ -120,6 +122,7 @@
             <kanban class="o_kanban_dashboard">
                 <field name="name"/>
                 <field name="code"/>
+                <field name="right_code" optional="show"/>
                 <field name="manager_id"/>
                 <field name="sub_farm_count"/>
                 <field name="sub_unit_count"/>
@@ -135,6 +138,7 @@
                             </h4>
                             <span class="badge text-bg-light" t-if="record.code.raw_value">
                                 <field name="code"/>
+                <field name="right_code" optional="show"/>
                             </span>
                         </div>
                         <div class="text-muted small mb-2" t-if="record.manager_id.raw_value">

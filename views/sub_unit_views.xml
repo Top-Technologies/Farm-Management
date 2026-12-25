@@ -8,6 +8,7 @@
             <list string="Sub Units">
                 <field name="name"/>
                 <field name="code" class="fw-bold text-primary font-monospace"/>
+                <field name="right_code" optional="show"/>
                 <field name="hudad_number" string="Hudad #"/>
                 <field name="sub_farm_id"/>
                 <field name="farm_id"/>
@@ -47,6 +48,7 @@
                         <div class="d-flex align-items-baseline">
                             <label for="code" class="me-2 text-muted"/>
                             <field name="code" readonly="1" force_save="1" class="fw-bold fs-4 text-primary font-monospace" style="max-width: 250px;"/>
+                            <field name="right_code" placeholder="Designated ID / Right Code" style="max-width: 250px;"/>
                             <label for="hudad_number" class="ms-3 me-2 text-muted" string="Hudad #:"/>
                             <field name="hudad_number" placeholder="e.g. 1.1" style="max-width: 120px;" class="fw-bold"/>
                         </div>

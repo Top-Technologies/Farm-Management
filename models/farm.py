@@ -12,6 +12,7 @@ class Farm(models.Model):
 
     name = fields.Char(string='Farm Name', required=True, tracking=True)
     code = fields.Char(string='Farm Code', copy=False, tracking=True)
+    right_code = fields.Char(string='Right Code', copy=False, tracking=True)
     active = fields.Boolean(default=True, tracking=True)
     color = fields.Integer(string='Color Index')
 
