@@ -95,7 +95,7 @@ class EmployeeAPI(http.Controller):
         target_str = str(target).strip()
         # 1. Search by fms_employee_id or employee_code
         emp = env['hr.employee'].search([
-            '|', ('fms_employee_id', '=ilike', target_str),
+            '|', '|', ('fms_employee_id', '=ilike', target_str), ('new_emp_id', '=ilike', target_str),
                  ('employee_code', '=ilike', target_str)
         ], limit=1)
 
@@ -207,7 +207,7 @@ class EmployeeAPI(http.Controller):
 
         return {
             "id": emp.id,
-            "employee_id": emp.fms_employee_id or emp.employee_code or "",
+            "employee_id": emp.new_emp_id or emp.fms_employee_id or emp.employee_code or "",
             "name": emp.name,
             "classification": class_label,
             "classification_code": emp.farm_employee_type or "permanent",
@@ -285,7 +285,7 @@ class EmployeeAPI(http.Controller):
 
                 emp_data = {
                     "id": emp.id,
-                    "employee_id": emp.fms_employee_id or emp.employee_code or "",
+                    "employee_id": emp.new_emp_id or emp.fms_employee_id or emp.employee_code or "",
                     "name": emp.name,
                     "classification": class_label,
                     "classification_code": emp.farm_employee_type or "temporary",
@@ -420,7 +420,7 @@ class EmployeeAPI(http.Controller):
 
                 data.append({
                     "id": emp.id,
-                    "employee_id": emp.fms_employee_id or emp.employee_code or "",
+                    "employee_id": emp.new_emp_id or emp.fms_employee_id or emp.employee_code or "",
                     "name": emp.name,
                     "classification": class_label,
                     "classification_code": emp.farm_employee_type or "temporary",
@@ -770,7 +770,7 @@ class EmployeeAPI(http.Controller):
                     "date": str(work_entry.date),
                     "employee": {
                         "id": emp.id,
-                        "employee_id": emp.fms_employee_id or emp.employee_code,
+                        "employee_id": emp.new_emp_id or emp.fms_employee_id or emp.employee_code,
                         "name": emp.name,
                         "classification": emp.farm_employee_type
                     },
@@ -1460,7 +1460,7 @@ class EmployeeAPI(http.Controller):
                                 "supervisor": {
                                     "id": bk.supervisor_id.id,
                                     "name": bk.supervisor_id.name,
-                                    "employee_id": bk.supervisor_id.fms_employee_id or ""
+                                    "employee_id": bk.supervisor_id.new_emp_id or bk.supervisor_id.fms_employee_id or ""
                                 } if bk.supervisor_id else None,
                                 "area": bk.area,
                                 "crop_name": bk.crop_name or bk.crop_type or "",
@@ -1490,7 +1490,7 @@ class EmployeeAPI(http.Controller):
                             "manager": {
                                 "id": su.manager_id.id,
                                 "name": su.manager_id.name,
-                                "employee_id": su.manager_id.fms_employee_id or ""
+                                "employee_id": su.manager_id.new_emp_id or su.manager_id.fms_employee_id or ""
                             } if su.manager_id else None,
                             "area": su.area,
                             "total_gross_area": su.total_gross_area or su.area or 0.0,
@@ -1511,7 +1511,7 @@ class EmployeeAPI(http.Controller):
                         "manager": {
                             "id": sf.manager_id.id,
                             "name": sf.manager_id.name,
-                            "employee_id": sf.manager_id.fms_employee_id or ""
+                            "employee_id": sf.manager_id.new_emp_id or sf.manager_id.fms_employee_id or ""
                         } if sf.manager_id else None,
                         "area": sf.area,
                         "sub_units_count": len(sub_units_data),
@@ -1531,7 +1531,7 @@ class EmployeeAPI(http.Controller):
                     "manager": {
                         "id": farm.manager_id.id,
                         "name": farm.manager_id.name,
-                        "employee_id": farm.manager_id.fms_employee_id or ""
+                        "employee_id": farm.manager_id.new_emp_id or farm.manager_id.fms_employee_id or ""
                     } if farm.manager_id else None,
                     "location": farm.location or "",
                     "address": farm.address or "",
@@ -1571,7 +1571,7 @@ class EmployeeAPI(http.Controller):
             "manager": {
                 "id": farm.manager_id.id,
                 "name": farm.manager_id.name,
-                "employee_id": farm.manager_id.fms_employee_id or ""
+                "employee_id": farm.manager_id.new_emp_id or farm.manager_id.fms_employee_id or ""
             } if farm.manager_id else None,
             "location": farm.location or "",
             "address": farm.address or "",
@@ -2106,7 +2106,7 @@ class EmployeeAPI(http.Controller):
                     "work_date": entry.date.isoformat() if entry.date else None,
                     "employee": {
                         "id": emp.id if emp else None,
-                        "employee_id": (emp.fms_employee_id or emp.employee_code or "") if emp else "",
+                        "employee_id": (emp.new_emp_id or emp.fms_employee_id or emp.employee_code or "") if emp else "",
                         "name": emp.name if emp else "",
                     } if emp else None,
                     "designated_id": entry.designated_id or "",
@@ -2115,13 +2115,27 @@ class EmployeeAPI(http.Controller):
                     "farm": {
                         "id": farm.id if farm else None,
                         "code": farm.code if farm else "",
+                        "right_code": farm.right_code if farm and farm.right_code else "",
                         "name": farm.name if farm else "",
                     } if farm else None,
+                    "sub_farm": {
+                        "id": entry.sub_farm_id.id,
+                        "code": entry.sub_farm_id.code or "",
+                        "right_code": entry.sub_farm_id.right_code or "",
+                        "name": entry.sub_farm_id.name or "",
+                    } if entry.sub_farm_id else None,
                     "sub_unit": {
                         "id": sub_unit.id if sub_unit else None,
                         "code": sub_unit.code if sub_unit else "",
+                        "right_code": sub_unit.right_code if sub_unit and sub_unit.right_code else "",
                         "name": sub_unit.name if sub_unit else "",
                     } if sub_unit else None,
+                    "block": {
+                        "id": entry.block_id.id,
+                        "code": entry.block_id.code or "",
+                        "right_code": entry.block_id.right_code or "",
+                        "name": entry.block_id.name or "",
+                    } if entry.block_id else None,
                     "activity": {
                         "id": act.id if act else None,
                         "code": act.code if act else "",

@@ -117,6 +117,28 @@ class HrEmployee(models.Model):
         tracking=True,
         help='Auto-generated identifier in format: [FarmCode][TypeCode][SequentialNumber] (e.g. FM01T0001, FM03Z5283)',
     )
+    new_emp_id = fields.Char(
+        string='New Employee ID',
+        compute='_compute_new_emp_id',
+        store=True,
+        readonly=False,
+        copy=False,
+        index=True,
+        tracking=True,
+        help='Auto-formatted as [Farm Right Code]-[Employee ID] (e.g. Abiy1-ABY5T0187).',
+    )
+
+    @api.depends('fms_employee_id', 'initial_farm_id.right_code')
+    def _compute_new_emp_id(self):
+        for emp in self:
+            rc = (emp.initial_farm_id.right_code or '').strip() if emp.initial_farm_id else ''
+            eid = (emp.fms_employee_id or '').strip()
+            if rc and eid:
+                emp.new_emp_id = f"{rc}-{eid}"
+            elif eid:
+                emp.new_emp_id = eid
+            else:
+                emp.new_emp_id = False
 
     # Relational management linkages
     managed_farm_ids = fields.One2many(

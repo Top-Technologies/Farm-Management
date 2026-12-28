@@ -57,6 +57,13 @@ class FarmWorkEntry(models.Model):
         index=True,
         help='Auto-generated identifier in format: [FarmCode][TypeCode][SequentialNumber] (e.g. FM01T0001, FM03Z5283)',
     )
+    new_emp_id = fields.Char(
+        string='New Employee ID',
+        related='employee_id.new_emp_id',
+        store=True,
+        readonly=True,
+        index=True,
+    )
     designated_id = fields.Char(
         string='Designated ID',
         tracking=True,

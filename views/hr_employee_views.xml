@@ -59,6 +59,7 @@
                                 <label for="fms_employee_id" string="Employee ID"/>
                                 <div>
                                     <field name="fms_employee_id" readonly="1" class="fw-bold fs-4 text-primary font-monospace"/>
+                                    <field name="new_emp_id" placeholder="New Employee ID..." class="fw-bold fs-5 text-success font-monospace ms-2"/>
                                     <div class="text-muted small" invisible="farm_employee_type != 'head_office'">Head Office format: <strong>HQ001, HQ002...</strong></div>
                                     <div class="text-muted small" invisible="farm_employee_type != 'jimma_head_office'">Jimma Head Office format: <strong>JHO001, JHO002...</strong></div>
                                     <div class="text-muted small" invisible="farm_employee_type != 'bebeka_head_office'">Bebeka Head Office format: <strong>BHO001, BHO002...</strong></div>
@@ -280,6 +281,7 @@
         <field name="arch" type="xml">
             <field name="name" position="before">
                 <field name="fms_employee_id" string="Employee ID" optional="show" decoration-bf="1"/>
+                <field name="new_emp_id" string="New Employee ID" optional="show" decoration-bf="1"/>
             </field>
             <field name="work_email" position="after">
                 <field name="farm_employee_type" widget="badge" decoration-success="farm_employee_type in ('head_office', 'jimma_head_office', 'bebeka_head_office')" decoration-primary="farm_employee_type == 'permanent'" decoration-warning="farm_employee_type == 'temporary'" decoration-info="farm_employee_type == 'zemach'" decoration-muted="farm_employee_type == 'cpw'" optional="show"/>
