@@ -2169,7 +2169,7 @@ class EmployeeAPI(http.Controller):
 
             if entry_identifier:
                 target = str(entry_identifier).strip()
-                domain = [('id', '=', int(target))] if target.isdigit() else [('name', '=ilike', target)]
+                domain = [('employee_id.active', '=', True), ('id', '=', int(target))] if target.isdigit() else [('employee_id.active', '=', True), ('name', '=ilike', target)]
                 entry = env['farm.work.entry'].search(domain, limit=1)
                 if not entry:
                     return self._json_response({
