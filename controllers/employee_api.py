@@ -387,6 +387,7 @@ class EmployeeAPI(http.Controller):
                 if ex_normalized:
                     domain.append(('farm_employee_type', 'not in', ex_normalized))
 
+            domain.append(('active', '=', True))
             employees = env['hr.employee'].search(domain, order='fms_employee_id asc, id asc')
 
             data = []
@@ -550,6 +551,7 @@ class EmployeeAPI(http.Controller):
                 if ex_normalized:
                     domain.append(('farm_employee_type', 'not in', ex_normalized))
 
+            domain.append(('active', '=', True))
             employees = env['hr.employee'].search(domain, order='fms_employee_id asc, id asc')
 
             data = []
