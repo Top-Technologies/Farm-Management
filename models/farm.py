@@ -176,6 +176,9 @@ class Farm(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
+        if 'active' in vals and not vals['active']:
+            for farm in self:
+                farm.sub_farm_ids.with_context(active_test=False).write({'active': False})
         if 'name' in vals or 'code' in vals:
             for farm in self:
                 loc = self.env['approval.location'].sudo().search([('farm_id', '=', farm.id)], limit=1)

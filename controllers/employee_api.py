@@ -1445,6 +1445,7 @@ class EmployeeAPI(http.Controller):
             if target_company:
                 domain.append(('company_id', '=', int(target_company)))
 
+            domain = [('active', '=', True)]
             farms = env['farm.farm'].search(domain, order='code asc, id asc')
 
             data = []

@@ -130,6 +130,9 @@ class SubFarm(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
+        if 'active' in vals and not vals['active']:
+            for rec in self:
+                rec.sub_unit_ids.with_context(active_test=False).write({'active': False})
         if 'farm_id' in vals:
             for rec in self:
                 if rec.farm_id:
