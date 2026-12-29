@@ -216,6 +216,7 @@ class EmployeeAPI(http.Controller):
             "farm": {
                 "id": farm.id,
                 "code": farm.code or "",
+                "right_code": farm.right_code or "",
                 "name": farm.name
             } if farm else None,
             "has_active_contract": bool(contract and contract.state == 'open'),
@@ -292,21 +293,25 @@ class EmployeeAPI(http.Controller):
                     "farm": {
                         "id": farm.id if farm else None,
                         "code": farm.code if farm else "",
+                        "right_code": farm.right_code if farm and farm.right_code else "",
                         "name": farm.name if farm else ""
                     } if farm else None,
                     "sub_farm": {
                         "id": sub_farm.id if sub_farm else None,
                         "code": sub_farm.code if sub_farm else "",
+                        "right_code": sub_farm.right_code if sub_farm and sub_farm.right_code else "",
                         "name": sub_farm.name if sub_farm else ""
                     } if sub_farm else None,
                     "sub_unit": {
                         "id": sub_unit.id if sub_unit else None,
                         "code": sub_unit.code if sub_unit else "",
+                        "right_code": sub_unit.right_code if sub_unit and sub_unit.right_code else "",
                         "name": sub_unit.name if sub_unit else ""
                     } if sub_unit else None,
                     "block": {
                         "id": block.id if block else None,
                         "code": block.code if block else "",
+                        "right_code": block.right_code if block and block.right_code else "",
                         "name": block.name if block else ""
                     } if block else None,
                     "contract_basic_wage": contract_wage_data["basic_monthly_wage"],
@@ -427,21 +432,25 @@ class EmployeeAPI(http.Controller):
                     "farm": {
                         "id": farm.id if farm else None,
                         "code": farm.code if farm else "",
+                        "right_code": farm.right_code if farm and farm.right_code else "",
                         "name": farm.name if farm else ""
                     } if farm else None,
                     "sub_farm": {
                         "id": sub_farm.id if sub_farm else None,
                         "code": sub_farm.code if sub_farm else "",
+                        "right_code": sub_farm.right_code if sub_farm and sub_farm.right_code else "",
                         "name": sub_farm.name if sub_farm else ""
                     } if sub_farm else None,
                     "sub_unit": {
                         "id": sub_unit.id if sub_unit else None,
                         "code": sub_unit.code if sub_unit else "",
+                        "right_code": sub_unit.right_code if sub_unit and sub_unit.right_code else "",
                         "name": sub_unit.name if sub_unit else ""
                     } if sub_unit else None,
                     "block": {
                         "id": block.id if block else None,
                         "code": block.code if block else "",
+                        "right_code": block.right_code if block and block.right_code else "",
                         "name": block.name if block else ""
                     } if block else None,
                     "contract_basic_wage": round(contract_wage, 2),
