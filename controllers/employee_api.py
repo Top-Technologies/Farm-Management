@@ -972,7 +972,12 @@ class EmployeeAPI(http.Controller):
                 }, status=404)
 
             # Otherwise, list activities with optional filters
-            domain = []
+            domain = [
+                ('employee_id.active', '=', True),
+                '|', ('farm_id', '=', False), ('farm_id.active', '=', True),
+                '|', ('sub_farm_id', '=', False), ('sub_farm_id.active', '=', True),
+                '|', ('sub_unit_id', '=', False), ('sub_unit_id.active', '=', True),
+            ]
             if 'active' in kwargs:
                 val = str(kwargs['active']).lower() in ('1', 'true', 'yes')
                 domain.append(('active', '=', val))
@@ -2182,7 +2187,12 @@ class EmployeeAPI(http.Controller):
                     "data": _format_entry(entry)
                 }, status=200)
 
-            domain = []
+            domain = [
+                ('employee_id.active', '=', True),
+                '|', ('farm_id', '=', False), ('farm_id.active', '=', True),
+                '|', ('sub_farm_id', '=', False), ('sub_farm_id.active', '=', True),
+                '|', ('sub_unit_id', '=', False), ('sub_unit_id.active', '=', True),
+            ]
             farm_param = kwargs.get('farm') or kwargs.get('farm_code') or kwargs.get('farms')
             if farm_param:
                 farm_codes = [f.strip().lower() for f in str(farm_param).split(',') if f.strip()]
