@@ -2117,6 +2117,8 @@ class EmployeeAPI(http.Controller):
                 entry_type_labels = dict(entry._fields['entry_type'].selection) if 'entry_type' in entry._fields else {}
                 state_labels = dict(entry._fields['state'].selection) if 'state' in entry._fields else {}
                 pay_labels = dict(entry._fields['payment_status'].selection) if 'payment_status' in entry._fields else {}
+                sf = entry.sub_farm_id if (entry.sub_farm_id and entry.sub_farm_id.active) else (emp.current_sub_farm_id or emp.initial_sub_farm_id if emp else False)
+                su = sub_unit if (sub_unit and sub_unit.active) else (emp.current_sub_unit_id or emp.initial_sub_unit_id if emp else False)
                 return {
                     "id": entry.id,
                     "reference": entry.name,
@@ -2136,17 +2138,17 @@ class EmployeeAPI(http.Controller):
                         "name": farm.name if farm else "",
                     } if farm else None,
                     "sub_farm": {
-                        "id": entry.sub_farm_id.id,
-                        "code": entry.sub_farm_id.code or "",
-                        "right_code": entry.sub_farm_id.right_code or "",
-                        "name": entry.sub_farm_id.name or "",
-                    } if entry.sub_farm_id else None,
+                        "id": sf.id,
+                        "code": sf.code or "",
+                        "right_code": sf.right_code or "",
+                        "name": sf.name or "",
+                    } if sf else None,
                     "sub_unit": {
-                        "id": sub_unit.id if sub_unit else None,
-                        "code": sub_unit.code if sub_unit else "",
-                        "right_code": sub_unit.right_code if sub_unit and sub_unit.right_code else "",
-                        "name": sub_unit.name if sub_unit else "",
-                    } if sub_unit else None,
+                        "id": su.id if su else None,
+                        "code": su.code if su else "",
+                        "right_code": su.right_code if su and su.right_code else "",
+                        "name": su.name if su else "",
+                    } if su else None,
                     "block": {
                         "id": entry.block_id.id,
                         "code": entry.block_id.code or "",
