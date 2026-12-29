@@ -400,6 +400,7 @@
                                 <field name="deduction_mekan_eyesus_church" widget="monetary"/>
                                 <field name="deduction_mulu_wongel_church" widget="monetary"/>
                                 <field name="deduction_muslim_masjid" widget="monetary"/>
+                                <field name="deduction_mhs" widget="monetary"/>
                             </group>
                         </div>
                     </div>

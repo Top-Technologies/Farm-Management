@@ -769,6 +769,7 @@ class HrContract(models.Model):
     deduction_mekan_eyesus_church = fields.Float(string='Mekan Eyesus Church', digits=(16, 2), default=0.0, tracking=True)
     deduction_mulu_wongel_church = fields.Float(string='Mulu Wongel Church', digits=(16, 2), default=0.0, tracking=True)
     deduction_muslim_masjid = fields.Float(string='Muslim Masjid', digits=(16, 2), default=0.0, tracking=True)
+    deduction_mhs = fields.Float(string='MHS', digits=(16, 2), default=0.0, tracking=True)
     total_other_deductions = fields.Float(
         string='Total Other Deductions',
         compute='_compute_all_deductions',
@@ -964,7 +965,7 @@ class HrContract(models.Model):
                  (c.deduction_farm_tools or 0.0) + (c.deduction_michael_church or 0.0) + \
                  (c.deduction_gebriel_church or 0.0) + (c.deduction_mariam_church or 0.0) + \
                  (c.deduction_silase_church or 0.0) + (c.deduction_mekan_eyesus_church or 0.0) + \
-                 (c.deduction_mulu_wongel_church or 0.0) + (c.deduction_muslim_masjid or 0.0)
+                 (c.deduction_mulu_wongel_church or 0.0) + (c.deduction_muslim_masjid or 0.0) + (c.deduction_mhs or 0.0)
 
             c.total_statutory_deductions = c1
             c.total_loan_deductions = c2
