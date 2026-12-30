@@ -62,8 +62,11 @@ class HrEmployee(models.Model):
 
     @api.constrains('farm_employee_type', 'initial_sub_unit_id')
     def _check_hud_assignment(self):
-        # Assigned Sub Unit (Hud) is optional
-        return
+        for emp in self:
+            if emp.farm_employee_type in ('permanent', 'temporary', 'zemach') and not emp.initial_sub_unit_id:
+                raise ValidationError(_(
+                    "Assigned Sub Unit is required for Farm employees (Permanent, Temporary, and Zemach)."
+                ))
 
     # Employment Term: Contract vs Permanent (Applicable for Head Office and Farm employees)
     employment_term = fields.Selection([
